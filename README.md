@@ -1,100 +1,140 @@
 
-# AquaControl — Backend API REST
+# 💧 AquaControl — Backend API REST
 
-**Proyecto académico | Duoc UC | Desarrollo de Aplicaciones Móviles — EA3**
+**Desarrollo de Aplicaciones Móviles | Duoc UC | 2026**
 
-Backend de AquaControl, un sistema de monitoreo y gestión de líneas de bebederos en instalaciones avícolas.
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.2-6DB33F)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
+![Security](https://img.shields.io/badge/JWT-RS256-blue)
+![API](https://img.shields.io/badge/API-REST-green)
+![Android](https://img.shields.io/badge/Android-Kotlin-7F52FF)
+![Version](https://img.shields.io/badge/Version-5.1_candidate-orange)
 
-El proyecto proporciona una API REST desarrollada con **Java 21 y Spring Boot 4.1.2**, utilizando PostgreSQL para persistencia, JWT RS256 para autenticación, Swagger/OpenAPI para documentación y JaCoCo para cobertura de pruebas.
+## 1. Descripción
 
-## 1. Objetivo
+AquaControl es un sistema de monitoreo y gestión
+operacional de líneas de bebederos en instalaciones
+avícolas.
 
-Implementar un servicio backend centralizado que permita gestionar la información operativa de AquaControl y conectar la aplicación Android mediante Retrofit.
+La solución integra una aplicación Android desarrollada
+con Kotlin y Jetpack Compose, una API REST desarrollada
+con Java 21 y Spring Boot 4.1.2, y persistencia mediante
+PostgreSQL.
 
-El sistema contempla:
+El proyecto evoluciona desde las evaluaciones parciales
+hasta la Evaluación Final Transversal (EFT), incorporando
+seguridad, trazabilidad operacional, almacenamiento
+local y mecanismos de sincronización offline.
 
-- Gestión de granjas, galpones y líneas de bebederos.
-- Registro y consulta de temperaturas.
-- Registro de eventos de flushing.
-- Gestión de fotografías y alertas.
-- Usuarios, autenticación y autorización.
-- Consulta de información meteorológica.
-- Documentación de servicios REST.
-- Pruebas automatizadas y medición de cobertura.
+## 2. Objetivos
 
-## 2. Tecnologías
+- Centralizar la información operacional.
+- Gestionar granjas, galpones y líneas de bebederos.
+- Registrar mediciones de temperatura.
+- Registrar eventos de flushing.
+- Gestionar fotografías y alertas.
+- Proteger el acceso mediante autenticación y roles.
+- Facilitar la continuidad operacional ante pérdidas
+  de conectividad.
+- Integrar información meteorológica externa.
+- Garantizar trazabilidad de las operaciones.
+- Documentar y probar los servicios REST.
 
-| Tecnología | Función |
+## 3. Tecnologías
+
+| Backend | Aplicación Android |
 |---|---|
-| Java 21 | Lenguaje de programación |
-| Spring Boot 4.1.2 | Framework backend |
-| Spring Web MVC | API REST |
-| Spring Data JPA | Persistencia |
-| PostgreSQL | Base de datos relacional |
-| Spring Security | Seguridad y autorización |
-| JWT RS256 | Autenticación basada en tokens |
-| Bean Validation | Validación de datos |
-| Swagger / OpenAPI | Documentación de endpoints |
-| Spring HATEOAS | Enlaces de navegación REST |
-| Maven | Compilación y dependencias |
-| JUnit | Pruebas automatizadas |
-| JaCoCo | Cobertura de código |
-| Postman | Pruebas de API |
+| Java 21 | Kotlin |
+| Spring Boot 4.1.2 | Jetpack Compose |
+| Spring Web MVC | MVVM |
+| Spring Security | StateFlow |
+| JWT RS256 | Retrofit |
+| Spring Data JPA | Room / SQLite |
+| Hibernate | WorkManager |
+| PostgreSQL 17 | Navigation Compose |
+| Bean Validation | Android Keystore |
+| Spring HATEOAS | Gradle |
+| Swagger / OpenAPI | Android SDK |
+| Maven | JUnit |
+| JUnit / Mockito | Pruebas unitarias |
+| JaCoCo | Android Studio |
+| Postman | APK Debug / Release |
 
-## 3. Arquitectura
+## 4. Arquitectura
 
-El backend utiliza una arquitectura modular basada en responsabilidades.
+El sistema utiliza una arquitectura cliente-servidor
+con un backend modular organizado por responsabilidades.
 
 ```text
 Aplicación Android
-  Kotlin + Retrofit + Room
-           |
-           | HTTP / JSON
-           v
-     Spring Security
-        JWT RS256
-           |
-           v
-       Controller
-           |
-           v
-        Service
-           |
-           v
-       Repository
-           |
-           v
-       PostgreSQL
+Kotlin + Jetpack Compose
+          |
+          v
+ViewModel / StateFlow
+          |
+          v
+Repository
+    |                |
+    v                v
+Room / SQLite     Retrofit
+    |                |
+    v                |
+Outbox local         |
+    |                |
+WorkManager ---------+
+                     |
+                     v
+               API REST / JWT
+                     |
+                     v
+               Spring Security
+                     |
+                     v
+                 Controller
+                     |
+                     v
+                   Service
+                     |
+                     v
+                 Repository
+                     |
+                     v
+                 PostgreSQL
+
+API externa: Open-Meteo
 ```
 
-### Responsabilidades
+### Responsabilidades del backend
 
-**Controller:** recibe solicitudes HTTP y devuelve respuestas REST.
+| Capa | Responsabilidad |
+|---|---|
+| Controller | Solicitudes y respuestas HTTP |
+| Service | Reglas de negocio |
+| Repository | Acceso a datos |
+| Entity | Entidades persistentes |
+| DTO | Transferencia y validación de datos |
+| Security | Autenticación y autorización |
+| HATEOAS | Enlaces entre recursos REST |
 
-**Service:** implementa las reglas de negocio.
+El backend corresponde a un monolito modular,
+no a una arquitectura de microservicios independientes.
 
-**Repository:** gestiona el acceso a datos mediante Spring Data JPA.
-
-**Entity:** representa las entidades persistentes.
-
-**DTO:** transporta datos entre la API y sus consumidores.
-
-**Security:** gestiona autenticación y autorización.
-
-## 4. Módulos principales
+## 5. Módulos principales
 
 | Módulo | Responsabilidad |
 |---|---|
 | Auth | Autenticación y JWT |
-| Usuario | Gestión de usuarios |
-| Granja | Administración de granjas |
-| Galpón | Administración de galpones |
-| Línea | Gestión de líneas de bebederos |
-| Temperatura | Registro y consulta de mediciones |
-| Flushing | Gestión de eventos de limpieza |
-| Foto | Gestión de fotografías |
-| Alerta | Gestión de alertas |
-| Meteorología | Consulta de información meteorológica |
+| Usuario | Información y gestión de usuarios |
+| Granja | Gestión de granjas |
+| Galpón | Gestión de galpones |
+| Línea | Líneas de bebederos |
+| Temperatura | Registro de mediciones |
+| Flushing | Eventos de limpieza |
+| Foto | Evidencia fotográfica |
+| Alerta | Alertas operacionales |
+| Meteorología | Integración con Open-Meteo |
+| Operación offline | Trazabilidad e idempotencia |
 
 Paquete principal:
 
@@ -102,209 +142,421 @@ Paquete principal:
 com.example.aquacontrol_backend
 ```
 
-## 5. Requisitos
+## 6. Seguridad
 
-- JDK 21.
-- PostgreSQL instalado y operativo.
-- Git.
-- Conexión a Internet para descargar dependencias Maven.
-- Postman, opcional para pruebas manuales.
+El sistema incorpora:
 
-## 6. Instalación
+- Spring Security.
+- JWT firmado mediante RSA (RS256).
+- Contraseñas protegidas mediante BCrypt.
+- Autorización basada en roles (RBAC).
+- Protección de endpoints.
+- Validación de datos mediante Bean Validation.
+- Gestión externa de claves criptográficas.
+- Autenticación offline condicionada en Android.
+- Protección local mediante Android Keystore.
 
-Clonar el repositorio:
+### Roles operacionales
 
-```bash
-git clone https://github.com/rimsfar73/aquacontrol-backend.git
-cd aquacontrol-backend
-```
+| Operación | Operario | Supervisor |
+|---|---|---|
+| Consultar temperatura | Sí | Sí |
+| Consultar flushing | Sí | Sí |
+| Registrar mediciones | Sí | No |
+| Modificar registros | Sí | No |
+| Eliminar registros | No | Sí |
 
-Verificar Java:
+La matriz corresponde al diseño de autorización
+documentado para los recursos de temperatura y flushing.
+Su validación funcional completa debe reproducirse en QA.
 
-```bash
-java -version
-```
+El rol administrador constituye una ampliación futura.
 
-Compilar el proyecto desde Git Bash en Windows:
-
-```bash
-./mvnw.cmd -U clean compile
-```
-
-Ejecutar las pruebas:
-
-```bash
-./mvnw.cmd clean verify
-```
-
-Iniciar el servidor:
-
-```bash
-./mvnw.cmd spring-boot:run
-```
-
-En PowerShell, utilizar `.\mvnw.cmd` en lugar de `./mvnw.cmd`.
-
-## 7. Base de datos
-
-La aplicación utiliza PostgreSQL mediante Spring Data JPA.
-
-La conexión se configura en:
-
-```text
-src/main/resources/application.properties
-```
-
-Antes de ejecutar, verificar que la base de datos exista y que las variables de entorno requeridas estén definidas.
-
-**Seguridad:** no subir contraseñas, archivos `.env`, claves privadas JWT ni credenciales reales al repositorio.
-
-## 8. Autenticación
-
-La API incorpora autenticación mediante JWT firmado con RS256.
-
-Flujo general:
-
-1. El usuario envía sus credenciales.
-2. El backend valida la autenticación.
-3. Se genera un token JWT.
-4. El cliente utiliza el token para acceder a rutas protegidas.
-5. Spring Security valida los permisos correspondientes.
-
-Formato de autorización:
+### Autenticación
 
 ```http
 Authorization: Bearer <TOKEN_JWT>
 ```
 
-Los permisos dependen de la configuración de seguridad del servidor.
+El backend valida el token y los permisos asociados
+antes de ejecutar las operaciones protegidas.
 
-## 9. Documentación y pruebas REST
+## 7. Persistencia y base de datos
 
-El backend incorpora Swagger/OpenAPI para documentar los servicios.
+PostgreSQL 17 es el motor de persistencia remoto.
 
-Con el servidor iniciado, consultar Swagger UI en la ruta configurada por Springdoc, habitualmente:
+La aplicación Android utiliza Room/SQLite para
+almacenamiento local, caché y operaciones pendientes.
+
+### Entidades y registros principales
+
+- Usuario.
+- Granja.
+- Galpón.
+- Línea.
+- Temperatura.
+- Flushing.
+- Foto.
+- Operación offline.
+
+La configuración de conexión se encuentra en:
+
+```text
+src/main/resources/application.properties
+```
+
+Variables de entorno de conexión:
+
+```env
+DB_URL=jdbc:postgresql://localhost:5432/app_bebederos
+DB_USER=usuario_postgresql
+DB_PASSWORD=contraseña_local
+```
+
+Los valores anteriores son ilustrativos y deben
+adaptarse al entorno de instalación.
+
+No publicar credenciales, claves privadas, respaldos
+de bases de datos ni configuraciones sensibles.
+
+### Respaldo y recuperación
+
+Durante la consolidación de v5.1 se verificó:
+
+- Generación de respaldo PostgreSQL.
+- Restauración en una base QA independiente.
+- Recuperación de nueve tablas.
+- Restauración sin errores reportados.
+
+La restauración acredita recuperabilidad del respaldo,
+pero no sustituye las pruebas funcionales integradas.
+
+## 8. Operación online y offline
+
+La versión candidata v5.1 incorpora mecanismos
+orientados a la continuidad operacional.
+
+### Modo online
+
+```text
+Android
+   -> Retrofit
+   -> API REST
+   -> Spring Boot
+   -> PostgreSQL
+```
+
+### Modo offline
+
+```text
+Registro operacional
+   -> Room / SQLite
+   -> Cola persistente (Outbox)
+   -> WorkManager
+   -> Recuperación de conectividad
+   -> API REST
+   -> PostgreSQL
+```
+
+### Capacidades incorporadas
+
+- Caché local del catálogo.
+- Registro local de temperatura y flushing.
+- Persistencia de operaciones pendientes.
+- Conservación local de fotografías pendientes.
+- Sincronización mediante WorkManager.
+- Reintentos con backoff.
+- Identificación de operaciones mediante UUID.
+- Control de duplicidad en el backend.
+
+La sincronización requiere conectividad y un JWT
+vigente. La autenticación offline requiere una
+autenticación online previa.
+
+### Limitaciones
+
+- No existe CRUD remoto completo en modo offline.
+- Editar y eliminar registros remotos requiere conexión.
+- Los históricos dependen de consultas previas.
+- La meteorología requiere acceso al servicio externo.
+- No existe renovación persistente de refresh tokens.
+- La validación integral de sincronización está pendiente.
+
+## 9. Idempotencia y trazabilidad
+
+Las operaciones de temperatura y flushing pueden
+incorporar un identificador UUID (`operacionId`).
+
+El backend registra la operación para identificar
+reintentos y evitar duplicidades.
+
+Comportamiento previsto:
+
+| Escenario | Resultado |
+|---|---|
+| Nueva operación | Registro del recurso |
+| UUID repetido con contenido equivalente | Recurso previamente registrado |
+| UUID repetido con contenido diferente | HTTP 409 |
+| Recurso asociado eliminado | HTTP 410 |
+
+La idempotencia considera propietario, tipo de operación
+y huella del contenido.
+
+Las condiciones de concurrencia requieren pruebas
+adicionales. No se garantiza todavía la ausencia de
+errores transitorios bajo solicitudes simultáneas.
+
+## 10. API REST
+
+Rutas principales:
+
+| Método | Endpoint |
+|---|---|
+| POST | /api/v1/auth/login |
+| GET | /api/v1/usuarios/me |
+| GET | /api/v1/granjas |
+| GET | /api/v1/galpones |
+| GET | /api/v1/lineas |
+| GET / POST | /api/v1/temperatura |
+| GET / POST | /api/v1/flushing |
+
+La documentación OpenAPI del backend en ejecución
+constituye la referencia para el contrato exacto.
+
+### Swagger
 
 ```text
 http://localhost:8080/swagger-ui/index.html
+http://localhost:8080/v3/api-docs
 ```
 
-Para pruebas con Postman:
+### Postman
 
 1. Importar la colección AquaControl API.
-2. Crear o importar el entorno AquaControl Local.
-3. Configurar `baseUrl` como `http://localhost:8080`.
-4. Obtener un token mediante autenticación.
-5. Guardarlo en la variable `token` del entorno.
-6. Ejecutar las solicitudes disponibles.
+2. Configurar el entorno AquaControl Local.
+3. Definir baseUrl según el servidor utilizado.
+4. Autenticarse.
+5. Guardar el JWT en la variable token.
+6. Ejecutar las solicitudes correspondientes.
 
-Los códigos HTTP permiten verificar resultados:
+### HATEOAS
 
-| Código | Significado |
-|---|---|
-| 200 | Operación exitosa |
-| 201 | Recurso creado |
-| 400 | Solicitud inválida |
-| 401 | Autenticación requerida o inválida |
-| 403 | Acceso no autorizado |
-| 404 | Recurso no encontrado |
-| 500 | Error interno del servidor |
+La API incorpora enlaces de navegación en recursos
+compatibles, incluyendo relaciones con líneas,
+colecciones y fotografías.
 
-## 10. HATEOAS
+Android puede consumir las rutas Retrofit existentes
+sin interpretar automáticamente estos enlaces.
 
-El backend incorpora enlaces HATEOAS en recursos compatibles.
+## 11. Instalación y ejecución
 
-Estos enlaces permiten descubrir operaciones relacionadas desde una respuesta REST.
+### Requisitos
 
-La aplicación Android puede continuar utilizando sus rutas Retrofit actuales sin necesidad de interpretar automáticamente los enlaces.
+- JDK 21.
+- PostgreSQL.
+- Git.
+- Maven Wrapper o Maven instalado.
+- Conexión a Internet para descargar dependencias.
+- Postman, opcional.
 
-## 11. Pruebas automatizadas
+### Clonar repositorio
 
-Ejecutar:
+```bash
+git clone https://github.com/rimsfar73/aquacontrol-backend.git
+
+cd aquacontrol-backend
+```
+
+### Verificar Java
+
+```bash
+java -version
+```
+
+### Compilar
+
+```bash
+./mvnw.cmd clean compile
+```
+
+### Ejecutar pruebas
 
 ```bash
 ./mvnw.cmd clean verify
 ```
 
-### Resultados registrados — 16/11/2026
+Ejecutar las pruebas de integración utilizando
+una base de datos QA independiente.
 
-| Indicador | Resultado |
-|---|---|
-| Pruebas aprobadas | 111 |
-| Pruebas fallidas | 0 |
-| Cobertura de instrucciones | 82 % |
-| Cobertura de ramas | 67 % |
-| Líneas cubiertas | 657 / 804 |
+### Iniciar backend
 
-Estos resultados corresponden a una ejecución documentada y pueden cambiar con nuevas modificaciones.
-
-### Reporte JaCoCo
-
-Después de ejecutar Maven, abrir:
-
-```text
-target/site/jacoco/index.html
+```bash
+./mvnw.cmd spring-boot:run
 ```
 
-La cobertura de instrucciones supera el umbral de referencia del 80 %. La cobertura de ramas todavía requiere mejoras.
+En PowerShell, utilizar `.\mvnw.cmd`.
 
-## 12. Integración Android
+Configurar previamente la conexión PostgreSQL y
+las claves requeridas para la autenticación.
 
-Repositorio frontend:
+### Conexión Android
 
-https://github.com/rimsfar73/AquaControl
-
-La aplicación Android utiliza:
-
-- Kotlin.
-- Jetpack Compose.
-- MVVM.
-- StateFlow.
-- Retrofit.
-- Room Database.
-- Navigation Compose.
-
-Para acceder al backend local desde el emulador Android se puede utilizar:
+Emulador Android:
 
 ```text
 http://10.0.2.2:8080/
 ```
 
-La dirección `10.0.2.2` representa el equipo anfitrión desde el emulador Android estándar.
+Para dispositivos físicos se debe configurar la
+dirección del servidor accesible desde la red.
 
-Room proporciona almacenamiento local; PostgreSQL proporciona persistencia remota mediante la API.
+El entorno QA candidato contempla el puerto 8081.
+Su arranque integrado todavía requiere validación.
 
-La sincronización entre ambas fuentes debe verificarse mediante pruebas de integración.
+HTTP local se limita al entorno de desarrollo.
+Para producción se debe utilizar HTTPS.
 
-## 13. Estado y mejoras pendientes
+## 12. Testing y aseguramiento de calidad
 
-El backend dispone de una implementación modular, pruebas automatizadas y evidencia de operaciones REST.
+### Resultados históricos — EA3
 
-Aspectos que requieren seguimiento:
+Fecha: 16/11/2026.
 
-- Incrementar la cobertura de ramas.
-- Ampliar pruebas de controladores.
-- Revisar respuestas HTTP 500 observadas.
-- Validar permisos y escenarios 401/403.
-- Comprobar la integración Android–API–PostgreSQL.
-- Verificar el comportamiento de persistencia local y remota.
+| Indicador | Resultado |
+|---|---:|
+| Pruebas backend aprobadas | 111 |
+| Fallos | 0 |
+| Cobertura de instrucciones | 82% |
+| Cobertura de ramas | 67% |
+| Líneas cubiertas | 657/804 |
 
-## 14. Equipo
+Estas métricas corresponden a la versión histórica,
+no a la cobertura definitiva de v5.1.
 
-**Rimsky Farías Soto**  
-**Christian Quiroz Roa**
+### Resultados v5.1 candidata
 
-Duoc UC — Sede Melipilla  
-Desarrollo de Aplicaciones Móviles — EA3
+Fecha: 14/12/2026.
 
-## 15. Repositorios
+| Indicador | Resultado |
+|---|---:|
+| Pruebas backend seleccionadas | 8/8 |
+| Pruebas Android | 94/94 |
+| Total de pruebas ejecutadas | 102/102 |
+| Fallos reportados | 0 |
+| Compilación backend | Exitosa |
+| Compilación Android Debug | Exitosa |
+| Instalación en emulador | Exitosa |
+| Restauración PostgreSQL QA | Exitosa |
 
-**Backend:**  
-https://github.com/rimsfar73/aquacontrol-backend
+La ejecución completa del backend y la actualización
+de cobertura JaCoCo permanecen pendientes.
 
-**Frontend Android:**  
-https://github.com/rimsfar73/AquaControl
+### Reporte JaCoCo
+
+```text
+target/site/jacoco/index.html
+```
+
+Generar mediante:
+
+```bash
+./mvnw.cmd clean verify
+```
+
+## 13. Control de versiones
+
+### Versión candidata v5.1
+
+| Componente | Commit local |
+|---|---|
+| Backend | 2e8da38 |
+| Android | 471de60 |
+
+Rama de integración:
+
+```text
+feature/eft-v5.1-offline-connectivity
+```
+
+Los commits corresponden a la consolidación local
+documentada el 14/12/2026.
+
+Su publicación y merge en GitHub no forman parte
+de las validaciones acreditadas en esa fecha.
+
+## 14. Estado del proyecto
+
+### Implementado
+
+- API REST modular.
+- Persistencia PostgreSQL.
+- Autenticación JWT RS256.
+- Autorización por roles.
+- Documentación Swagger/OpenAPI.
+- HATEOAS.
+- Integración Android mediante Retrofit.
+- Almacenamiento local Room.
+- Cola de operaciones offline.
+- Sincronización mediante WorkManager.
+- Idempotencia mediante UUID.
+- Integración meteorológica externa.
+
+### Validaciones acreditadas
+
+- Compilación backend y Android.
+- Pruebas automatizadas seleccionadas.
+- Instalación APK Debug en Pixel 7 emulado.
+- Respaldo y restauración PostgreSQL.
+
+### Validaciones pendientes
+
+- Suite completa de pruebas backend.
+- Cobertura definitiva JaCoCo.
+- Arranque integrado contra PostgreSQL QA.
+- Pruebas funcionales online y offline.
+- Sincronización después del reinicio de la aplicación.
+- Idempotencia bajo concurrencia.
+- Validación integral de permisos.
+- Firma y correspondencia de la APK Release.
+
+Estado: versión candidata local consolidada,
+con cierre funcional condicionado.
+
+## 15. Roadmap
+
+- [ ] Cobertura backend superior al 90%.
+- [ ] Cobertura Android instrumentada.
+- [ ] Pruebas de concurrencia e idempotencia.
+- [ ] Rol administrador y gestión de usuarios.
+- [ ] Dashboard operacional.
+- [ ] Indicadores históricos de temperatura.
+- [ ] Indicadores de cumplimiento de flushing.
+- [ ] Gestión avanzada de alertas.
+- [ ] CI/CD mediante GitHub Actions.
+- [ ] Contenedores Docker para el backend.
+- [ ] Observabilidad y monitoreo.
+- [ ] Despliegue cloud mediante HTTPS.
+- [ ] Gestión centralizada de fotografías.
+
+## 16. Repositorios
+
+- Backend:
+  https://github.com/rimsfar73/aquacontrol-backend
+
+- Frontend Android:
+  https://github.com/rimsfar73/AquaControl
+
+## 17. Equipo
+
+- Rimsky Farías Soto.
+- Christian Quiroz Roa.
+
+**Duoc UC — Sede Melipilla**
+
+Ingeniería Informática.
+Desarrollo de Aplicaciones Móviles — EFT 2026.
 
 ---
 
-**AquaControl — Proyecto académico de desarrollo de software.**
+AquaControl — Proyecto académico de desarrollo
+de software aplicado a operaciones avícolas.
