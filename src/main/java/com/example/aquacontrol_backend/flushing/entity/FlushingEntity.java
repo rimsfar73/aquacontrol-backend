@@ -46,6 +46,17 @@ public class FlushingEntity {
     private Double temperaturaDespues;
 
     // Estos métodos permiten que el servicio consulte y complete el registro.
+    @Column(name = "operacion_id", unique = true)
+    private java.util.UUID operacionId;
+
+    @Column(name = "operacion_usuario", length = 255)
+    private String operacionUsuario;
+
+    public java.util.UUID getOperacionId() { return operacionId; }
+    public void setOperacionId(java.util.UUID valor) { operacionId = valor; }
+    public String getOperacionUsuario() { return operacionUsuario; }
+    public void setOperacionUsuario(String valor) { operacionUsuario = valor; }
+
     public Long getId() {
         return id;
     }

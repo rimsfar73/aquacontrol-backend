@@ -15,6 +15,8 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class FlushingService {
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
 
     private final FlushingRepository repository;
     private final LineaRepository lineaRepository;
@@ -50,9 +52,34 @@ public class FlushingService {
     // Validamos y guardamos un nuevo registro.
     @Transactional
     public FlushingDTO crear(FlushingDTO dto) {
+        String usuario = null;
+        String huella = null;
+        if (dto.operacionId() != null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || !auth.isAuthenticated() || auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+            }
+            usuario = auth.getName();
+            huella = com.example.aquacontrol_backend.common.offline.OperacionOffline.huella(dto.lineaId(), dto.fechaHora(), dto.duracionSegundos(), dto.observacion(), dto.temperaturaAntes(), dto.temperaturaDespues());
+            var recibo = entityManager.find(com.example.aquacontrol_backend.common.offline.OperacionOffline.class, dto.operacionId());
+            if (recibo != null) {
+                Long id = recibo.validar(usuario, "FLUSHING", huella);
+                return repository.findById(id).map(this::toDto).orElseThrow(() ->
+                    new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.GONE, "Registro previamente eliminado"));
+            }
+        }
         FlushingEntity entity = new FlushingEntity();
         copiar(dto, entity);
-        return toDto(repository.save(entity));
+        entity.setOperacionId(dto.operacionId());
+        entity.setOperacionUsuario(usuario);
+        var guardada = repository.save(entity);
+        if (dto.operacionId() != null) {
+            entityManager.persist(new com.example.aquacontrol_backend.common.offline.OperacionOffline(
+                dto.operacionId(), usuario, "FLUSHING", huella, guardada.getId()));
+            // Las restricciones únicas se verifican dentro de la misma transacción.
+            entityManager.flush();
+        }
+        return toDto(guardada);
     }
 
     // Actualizamos los datos conservando el identificador y la foto asociada.

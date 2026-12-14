@@ -30,8 +30,13 @@ public record FlushingDTO(
         // Incorporamos las temperaturas que ya registra nuestra app.
         // Admitimos null para mantener compatibles los registros anteriores.
         Double temperaturaAntes,
-        Double temperaturaDespues
+        Double temperaturaDespues,
+        java.util.UUID operacionId
 ) {
+
+    public FlushingDTO(Long id, Long lineaId, LocalDateTime fechaHora, Integer duracionSegundos, String observacion, Double temperaturaAntes, Double temperaturaDespues) {
+        this(id, lineaId, fechaHora, duracionSegundos, observacion, temperaturaAntes, temperaturaDespues, null);
+    }
 
     // Conservamos las llamadas existentes que todavía utilizan cinco datos.
     // En esos casos dejamos las temperaturas sin informar, nunca inventamos un cero.

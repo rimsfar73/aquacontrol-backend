@@ -154,6 +154,13 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> statusError(org.springframework.web.server.ResponseStatusException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
+        return response(status, status.getReasonPhrase(), request, Map.of());
+    }
+
     // Capturamos errores inesperados y registramos
     // la excepción completa para facilitar el diagnóstico.
     //

@@ -15,6 +15,8 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class TemperaturaService {
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
 
     private final TemperaturaRepository repository;
     private final LineaRepository lineaRepository;
@@ -41,9 +43,34 @@ public class TemperaturaService {
 
     @Transactional
     public TemperaturaDTO crear(TemperaturaDTO dto) {
+        String usuario = null;
+        String huella = null;
+        if (dto.operacionId() != null) {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || !auth.isAuthenticated() || auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+                throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+            }
+            usuario = auth.getName();
+            huella = com.example.aquacontrol_backend.common.offline.OperacionOffline.huella(dto.lineaId(), dto.temperatura(), dto.fechaHora(), dto.observacion());
+            var recibo = entityManager.find(com.example.aquacontrol_backend.common.offline.OperacionOffline.class, dto.operacionId());
+            if (recibo != null) {
+                Long id = recibo.validar(usuario, "TEMPERATURA", huella);
+                return repository.findById(id).map(this::toDto).orElseThrow(() ->
+                    new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.GONE, "Registro previamente eliminado"));
+            }
+        }
         TemperaturaEntity entity = new TemperaturaEntity();
         copiar(dto, entity);
-        return toDto(repository.save(entity));
+        entity.setOperacionId(dto.operacionId());
+        entity.setOperacionUsuario(usuario);
+        var guardada = repository.save(entity);
+        if (dto.operacionId() != null) {
+            entityManager.persist(new com.example.aquacontrol_backend.common.offline.OperacionOffline(
+                dto.operacionId(), usuario, "TEMPERATURA", huella, guardada.getId()));
+            // Las restricciones únicas se verifican dentro de la misma transacción.
+            entityManager.flush();
+        }
+        return toDto(guardada);
     }
 
     @Transactional

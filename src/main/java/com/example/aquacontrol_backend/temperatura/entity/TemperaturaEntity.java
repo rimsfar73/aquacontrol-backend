@@ -22,6 +22,17 @@ public class TemperaturaEntity {
     @Column(name = "observacion")
     private String observacion;
 
+    @Column(name = "operacion_id", unique = true)
+    private java.util.UUID operacionId;
+
+    @Column(name = "operacion_usuario", length = 255)
+    private String operacionUsuario;
+
+    public java.util.UUID getOperacionId() { return operacionId; }
+    public void setOperacionId(java.util.UUID valor) { operacionId = valor; }
+    public String getOperacionUsuario() { return operacionUsuario; }
+    public void setOperacionUsuario(String valor) { operacionUsuario = valor; }
+
     public Long getId() {
         return id;
     }
