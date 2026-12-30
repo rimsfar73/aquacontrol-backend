@@ -13,6 +13,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -39,18 +41,24 @@ public class SecurityConfig {
         return new ProviderManager(provider);
     }
 
-    // Obtenemos el rol del token validado y aceptamos solo nuestros dos roles.
+    // No basta con confiar en el rol de un JWT antiguo: validamos el estado
+    // actual del usuario y la versión de sesión antes de asignar permisos.
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+    public JwtAuthenticationConverter jwtAuthenticationConverter(UsuarioService usuarioService) {
         JwtAuthenticationConverter converter =
                 new JwtAuthenticationConverter();
 
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             String rol = jwt.getClaimAsString("rol");
 
-            if (!"ROLE_OPERARIO".equals(rol)
-                    && !"ROLE_SUPERVISOR".equals(rol)) {
-                return List.of();
+            Object version = jwt.getClaim("versionSesion");
+            if ((!"ROLE_OPERARIO".equals(rol)
+                    && !"ROLE_SUPERVISOR".equals(rol)
+                    && !"ROLE_ADMIN".equals(rol))
+                    || !(version instanceof Number numero)
+                    || !usuarioService.sesionValida(jwt.getSubject(), rol, numero.longValue())) {
+                throw new OAuth2AuthenticationException(
+                        new OAuth2Error("invalid_token"), "Sesión no válida");
             }
 
             return List.of(new SimpleGrantedAuthority(rol));
@@ -111,6 +119,13 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/v1/usuarios/me"
                         ).authenticated()
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/me/password")
+                        .authenticated()
+
+                        // ADMIN administra las cuentas; no hereda permisos de operación.
+                        .requestMatchers("/api/v1/usuarios", "/api/v1/usuarios/**")
+                        .hasRole("ADMIN")
 
                         // FLUSHING Y TEMPERATURA - CONSULTAS
                         // Operario y Supervisor pueden consultar registros.

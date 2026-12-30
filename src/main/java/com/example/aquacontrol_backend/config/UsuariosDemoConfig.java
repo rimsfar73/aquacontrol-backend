@@ -62,20 +62,7 @@ public class UsuariosDemoConfig {
         var existente = usuarios.findByUsername(username);
 
         if (existente.isPresent()) {
-            var usuario = existente.get();
-
-            if (!usuario.isActivo() || usuario.getRol() != rol) {
-                throw new IllegalStateException(
-                        "La cuenta " + username
-                                + " existe, pero su estado o rol no coincide. "
-                                + "Revísala antes de continuar."
-                );
-            }
-
-            log.info(
-                    "Cuenta {} existente: se conserva su contraseña",
-                    username
-            );
+            log.info("Cuenta {} existente: se conserva su estado, rol y contraseña", username);
             return;
         }
 
