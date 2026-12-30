@@ -1,6 +1,7 @@
 package com.example.aquacontrol_backend.usuario.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 
 @Entity
 @Table(
@@ -32,6 +33,24 @@ public class UsuarioEntity {
 
     @Column(nullable = false)
     private boolean activo = true;
+
+    // Los datos anteriores a v5.2 conservan fechas desconocidas (null).
+    @Column(length = 120)
+    private String nombre;
+
+    @Column(name = "fecha_creacion")
+    private Instant fechaCreacion;
+
+    @Column(name = "ultimo_acceso")
+    private Instant ultimoAcceso;
+
+    @Column(name = "version_sesion", nullable = false)
+    private long versionSesion;
+
+    @PrePersist
+    void inicializarFecha() {
+        if (fechaCreacion == null) fechaCreacion = Instant.now();
+    }
 
     protected UsuarioEntity() {
     }
@@ -65,5 +84,37 @@ public class UsuarioEntity {
 
     public boolean isActivo() {
         return activo;
+    }
+
+    public String getNombre() { return nombre; }
+    public Instant getFechaCreacion() { return fechaCreacion; }
+    public Instant getUltimoAcceso() { return ultimoAcceso; }
+    public long getVersionSesion() { return versionSesion; }
+
+    public void actualizarDatos(String nombre, Rol rol, boolean activo) {
+        if (this.rol != rol || this.activo != activo) revocarSesiones();
+        this.nombre = nombre;
+        this.rol = rol;
+        this.activo = activo;
+    }
+
+    public void cambiarPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+        revocarSesiones();
+    }
+
+    public void registrarAcceso(Instant fecha) {
+        this.ultimoAcceso = fecha;
+    }
+
+    public void desactivar() {
+        if (activo) {
+            activo = false;
+            revocarSesiones();
+        }
+    }
+
+    private void revocarSesiones() {
+        versionSesion = Math.incrementExact(versionSesion);
     }
 }

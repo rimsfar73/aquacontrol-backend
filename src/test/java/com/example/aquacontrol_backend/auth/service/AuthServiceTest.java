@@ -3,6 +3,7 @@ package com.example.aquacontrol_backend.auth.service;
 import com.example.aquacontrol_backend.auth.dto.LoginRequest;
 import com.example.aquacontrol_backend.auth.dto.LoginResponse;
 import com.example.aquacontrol_backend.auth.security.JwtService;
+import com.example.aquacontrol_backend.usuario.repository.UsuarioRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,8 @@ class AuthServiceTest {
 
         authService = new AuthService(
                 authenticationManager,
-                jwtService
+                jwtService,
+                mock(UsuarioRepository.class)
         );
     }
 

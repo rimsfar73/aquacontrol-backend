@@ -34,6 +34,16 @@ public class UsuarioService implements UserDetailsService {
                 .build();
     }
 
+    // Se ejecuta para cada Bearer JWT, además de comprobar su firma y vigencia.
+    public boolean sesionValida(String username, String rol, long versionSesion) {
+        if (username == null || rol == null || versionSesion < 0) return false;
+        return repository.findByUsername(username)
+                .map(u -> u.isActivo()
+                        && ("ROLE_" + u.getRol().name()).equals(rol)
+                        && u.getVersionSesion() == versionSesion)
+                .orElse(false);
+    }
+
     public UsuarioDTO obtenerPerfil(String username) {
 
         UsuarioEntity usuario = repository.findByUsername(username)
