@@ -8,6 +8,8 @@ import com.example.aquacontrol_backend.foto.repository.FotoRepository;
 import com.example.aquacontrol_backend.linea.repository.LineaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import com.example.aquacontrol_backend.common.offline.OperacionOfflineLock;
 
 import java.util.List;
 
@@ -50,7 +52,7 @@ public class FlushingService {
     }
 
     // Validamos y guardamos un nuevo registro.
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public FlushingDTO crear(FlushingDTO dto) {
         String usuario = null;
         String huella = null;
@@ -61,6 +63,8 @@ public class FlushingService {
             }
             usuario = auth.getName();
             huella = com.example.aquacontrol_backend.common.offline.OperacionOffline.huella(dto.lineaId(), dto.fechaHora(), dto.duracionSegundos(), dto.observacion(), dto.temperaturaAntes(), dto.temperaturaDespues());
+            // Serializa el UUID hasta commit/rollback, incluso entre instancias.
+            OperacionOfflineLock.bloquear(entityManager, dto.operacionId());
             var recibo = entityManager.find(com.example.aquacontrol_backend.common.offline.OperacionOffline.class, dto.operacionId());
             if (recibo != null) {
                 Long id = recibo.validar(usuario, "FLUSHING", huella);
