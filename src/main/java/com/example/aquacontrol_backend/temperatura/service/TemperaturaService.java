@@ -9,6 +9,8 @@ import com.example.aquacontrol_backend.temperatura.repository.TemperaturaReposit
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import com.example.aquacontrol_backend.common.offline.OperacionOfflineLock;
 
 import java.util.List;
 
@@ -41,7 +43,7 @@ public class TemperaturaService {
         return toDto(buscar(id));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TemperaturaDTO crear(TemperaturaDTO dto) {
         String usuario = null;
         String huella = null;
@@ -52,6 +54,8 @@ public class TemperaturaService {
             }
             usuario = auth.getName();
             huella = com.example.aquacontrol_backend.common.offline.OperacionOffline.huella(dto.lineaId(), dto.temperatura(), dto.fechaHora(), dto.observacion());
+            // Serializa el UUID hasta commit/rollback, incluso entre instancias.
+            OperacionOfflineLock.bloquear(entityManager, dto.operacionId());
             var recibo = entityManager.find(com.example.aquacontrol_backend.common.offline.OperacionOffline.class, dto.operacionId());
             if (recibo != null) {
                 Long id = recibo.validar(usuario, "TEMPERATURA", huella);
